@@ -65,7 +65,7 @@ cp .env.example .env
 ### 4. Run the app
 
 ```bash
-python src/app.py
+python app.py
 ```
 
 Open [http://localhost:5000](http://localhost:5000) in your browser.
@@ -86,29 +86,23 @@ Open [http://localhost:5000](http://localhost:5000) in your browser.
 
 ```
 outing-planner-agent/
-├── src/
-│   ├── app.py                  # Flask app entry point
-│   ├── agent/
-│   │   ├── __init__.py
-│   │   ├── orchestrator.py     # Claude agent loop
-│   │   └── prompts.py          # System prompts
-│   ├── tools/
-│   │   ├── __init__.py
-│   │   ├── weather_tool.py     # OpenWeatherMap integration
-│   │   ├── maps_tool.py        # Google Maps Places integration
-│   │   └── tool_registry.py    # Tool definitions for Claude
-│   └── ui/
-│       ├── templates/
-│       │   └── index.html      # Chat interface
-│       └── static/
-│           ├── style.css
-│           └── chat.js
+├── app.py                      # Flask app entry point
+├── agent/
+│   ├── __init__.py
+│   ├── orchestrator.py         # Claude agent loop
+│   └── prompts.py              # System prompts
+├── tools/
+│   ├── __init__.py
+│   ├── weather_tool.py         # OpenWeatherMap integration
+│   ├── maps_tool.py            # Google Maps Places integration
+│   └── tool_registry.py        # Tool definitions for Claude
+├── ui/
+│   └── templates/
+│       └── index.html          # Chat interface
 ├── tests/
-│   ├── test_weather_tool.py
+│   ├── test_app.py
 │   ├── test_maps_tool.py
-│   └── test_agent.py
-├── docs/
-│   └── architecture.md
+│   └── test_weather_tool.py
 ├── .github/
 │   └── workflows/
 │       └── ci.yml

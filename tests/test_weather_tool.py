@@ -2,10 +2,11 @@
 test_weather_tool.py — Unit tests for the WeatherTool.
 """
 
-import pytest
-from unittest.mock import patch, MagicMock
-from tools.weather_tool import WeatherTool
+from unittest.mock import MagicMock, patch
 
+import pytest
+
+from tools.weather_tool import WeatherTool
 
 MOCK_CURRENT = {
     "name": "Austin",
@@ -17,9 +18,21 @@ MOCK_CURRENT = {
 
 MOCK_FORECAST = {
     "list": [
-        {"dt_txt": "2024-06-01 15:00:00", "main": {"temp": 29.0}, "weather": [{"description": "clear sky"}]},
-        {"dt_txt": "2024-06-01 18:00:00", "main": {"temp": 27.0}, "weather": [{"description": "few clouds"}]},
-        {"dt_txt": "2024-06-01 21:00:00", "main": {"temp": 25.0}, "weather": [{"description": "clear sky"}]},
+        {
+            "dt_txt": "2024-06-01 15:00:00",
+            "main": {"temp": 29.0},
+            "weather": [{"description": "clear sky"}],
+        },
+        {
+            "dt_txt": "2024-06-01 18:00:00",
+            "main": {"temp": 27.0},
+            "weather": [{"description": "few clouds"}],
+        },
+        {
+            "dt_txt": "2024-06-01 21:00:00",
+            "main": {"temp": 25.0},
+            "weather": [{"description": "clear sky"}],
+        },
     ]
 }
 
@@ -49,7 +62,10 @@ def test_get_weather_sunny(mock_get, weather_tool):
 
 @patch("tools.weather_tool.requests.get")
 def test_get_weather_rainy_blocks_outdoor(mock_get, weather_tool):
-    rainy_current = {**MOCK_CURRENT, "weather": [{"id": 502, "description": "heavy intensity rain"}]}
+    rainy_current = {
+        **MOCK_CURRENT,
+        "weather": [{"id": 502, "description": "heavy intensity rain"}],
+    }
     responses = [MagicMock(), MagicMock()]
     responses[0].json.return_value = rainy_current
     responses[1].json.return_value = MOCK_FORECAST

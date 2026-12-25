@@ -15,7 +15,10 @@ TOOL_DEFINITIONS = [
             "properties": {
                 "location": {
                     "type": "string",
-                    "description": "City name or 'city,country_code' e.g. 'London,GB' or 'Austin,TX,US'",
+                    "description": (
+                        "City name or 'city,country_code', e.g. 'London,GB' "
+                        "or 'Austin,TX,US'"
+                    ),
                 },
                 "units": {
                     "type": "string",
@@ -42,17 +45,24 @@ TOOL_DEFINITIONS = [
                 },
                 "query": {
                     "type": "string",
-                    "description": "What to search for, e.g. 'rooftop bar', 'family park', 'cheap sushi restaurant'.",
+                    "description": (
+                        "What to search for, e.g. 'rooftop bar', 'family park', "
+                        "or 'cheap sushi restaurant'"
+                    ),
                 },
                 "max_results": {
                     "type": "integer",
                     "description": "Max number of results to return (1-10). Default: 5.",
                     "default": 5,
+                    "minimum": 1,
+                    "maximum": 10,
                 },
                 "min_rating": {
                     "type": "number",
                     "description": "Minimum Google rating (0-5). Default: 3.5.",
                     "default": 3.5,
+                    "minimum": 0,
+                    "maximum": 5,
                 },
             },
             "required": ["location", "query"],

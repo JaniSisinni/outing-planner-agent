@@ -7,19 +7,27 @@ for weather and maps lookups.
 
 import json
 import os
+
 import anthropic
-from .prompts import SYSTEM_PROMPT
+
+from tools.maps_tool import MapsTool
 from tools.tool_registry import TOOL_DEFINITIONS
 from tools.weather_tool import WeatherTool
-from tools.maps_tool import MapsTool
+
+from .prompts import SYSTEM_PROMPT
 
 
 class OutingAgent:
     """Stateful agent that maintains conversation history per session."""
 
     def __init__(self):
-        self.client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
-        self.model = "claude-sonnet-4-20250514"
+        api_key = os.getenv("ANTHROPIC_API_KEY")
+        if not api_key:
+            raise RuntimeError("ANTHROPIC_API_KEY is not configured")
+        self.client = anthropic.Anthropic(api_key=api_key)
+        self.model = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
+        self.max_tool_iterations = int(os.getenv("MAX_TOOL_ITERATIONS", "6"))
+        self.max_history_messages = int(os.getenv("MAX_HISTORY_MESSAGES", "40"))
         self.history: list[dict] = []
         self.weather_tool = WeatherTool()
         self.maps_tool = MapsTool()
@@ -28,7 +36,7 @@ class OutingAgent:
         """Send a user message and return Claude's response (with tool use)."""
         self.history.append({"role": "user", "content": user_message})
 
-        while True:
+        for _ in range(self.max_tool_iterations):
             response = self.client.messages.create(
                 model=self.model,
                 max_tokens=2048,
@@ -48,10 +56,16 @@ class OutingAgent:
             if response.stop_reason == "tool_use":
                 tool_results = self._handle_tool_calls(response.content)
                 self.history.append({"role": "user", "content": tool_results})
+                self._trim_history()
                 continue
 
             # Fallback
             return self._extract_text(response.content)
+        raise RuntimeError("The agent exceeded the maximum tool-call limit")
+
+    def _trim_history(self) -> None:
+        if len(self.history) > self.max_history_messages:
+            self.history = self.history[-self.max_history_messages:]
 
     def _handle_tool_calls(self, content_blocks: list) -> list:
         """Process tool calls from Claude."""

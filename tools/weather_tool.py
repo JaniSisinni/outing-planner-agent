@@ -3,18 +3,29 @@ weather_tool.py — OpenWeatherMap integration.
 """
 
 import os
+from functools import lru_cache
+
 import requests
-from dataclasses import dataclass
 
 
 class WeatherTool:
     BASE_URL = "https://api.openweathermap.org/data/2.5"
 
     def __init__(self):
-        self.api_key = os.environ["OPENWEATHERMAP_API_KEY"]
+        self.api_key = os.getenv("OPENWEATHERMAP_API_KEY")
+        if not self.api_key:
+            raise RuntimeError("OPENWEATHERMAP_API_KEY is not configured")
 
     def get_weather(self, location: str, units: str = "metric") -> dict:
         """Get current weather and forecast for a location."""
+        if not isinstance(location, str) or not location.strip():
+            raise ValueError("Location must not be empty")
+        if units not in {"metric", "imperial"}:
+            raise ValueError("Units must be 'metric' or 'imperial'")
+        return self._get_weather_cached(location.strip(), units)
+
+    @lru_cache(maxsize=128)
+    def _get_weather_cached(self, location: str, units: str) -> dict:
         params = {"q": location, "appid": self.api_key, "units": units}
 
         current_resp = requests.get(f"{self.BASE_URL}/weather", params=params, timeout=10)
